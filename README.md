@@ -6,9 +6,9 @@
 
 | # | Feature | Statut |
 |---|---------|--------|
-| 0 | Initialisation projet + repo Git | 🔄 |
-| 1 | Design system (tokens + composants) | ⬜ |
-| 2 | Auth Client (email + OTP) | ⬜ |
+| 0 | Initialisation projet + repo Git | ✅ |
+| 1 | Design system (tokens + composants) | ✅ |
+| 2 | Auth Client (email + OTP) | 🔄 |
 | 3 | Auth Prestataire (email + code d'accès) | ⬜ |
 | 4A | Profil prestataire (formulaire) | ⬜ |
 | 4B | Upload photos portfolio | ⬜ |
@@ -34,19 +34,36 @@ Légende : ⬜ À faire · 🔄 En cours · ✅ Validé
 - Docker + Docker Compose
 - Git
 
-### Lancement rapide (développement)
+### Option A — Lancement complet via Docker (recommandé)
 
 ```bash
-# Cloner le projet
 git clone https://github.com/votre-org/rendezvousma.git
 cd rendezvousma
 
-# Copier les variables d'environnement
-cp .env.example backend/.env
-# → Remplir les valeurs dans backend/.env
+cp .env.example .env
+# → Remplir les valeurs dans .env
 
-# Lancer PostgreSQL + Redis
 docker-compose up -d
+```
+
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:3001/api |
+| pgAdmin (optionnel) | http://localhost:5050 |
+
+```bash
+# Avec pgAdmin
+docker-compose --profile tools up -d
+```
+
+### Option B — Lancement manuel (développement)
+
+```bash
+cp .env.example backend/.env
+
+# Services DB + Redis
+docker-compose up -d postgres redis
 
 # Backend (port 3001)
 cd backend && npm install && npm run start:dev
@@ -54,8 +71,6 @@ cd backend && npm install && npm run start:dev
 # Frontend (port 3000) — dans un autre terminal
 cd frontend && npm install && npm run dev
 ```
-
-Ouvrir [http://localhost:3000](http://localhost:3000)
 
 ---
 
@@ -97,7 +112,7 @@ rendezvousma/
 ├── frontend/             # Next.js (port 3000)
 │   └── src/
 │       └── app/
-├── docker-compose.yml    # PostgreSQL + Redis + pgAdmin
+├── docker-compose.yml    # Stack complète : PostgreSQL + Redis + Backend + Frontend (+ pgAdmin optionnel)
 ├── .env.example          # Variables d'environnement à copier
 └── README.md
 ```
