@@ -1,5 +1,7 @@
 FROM node:22-alpine AS base
 WORKDIR /app
+# OpenSSL requis par le query engine Prisma sur Alpine
+RUN apk add --no-cache openssl
 
 # ── Dépendances ──
 FROM base AS deps
