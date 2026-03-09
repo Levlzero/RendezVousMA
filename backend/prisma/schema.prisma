@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum Role {
+  CLIENT
+  PROVIDER
+  ADMIN
+}
+
+enum ServiceLocation {
+  SALON_ONLY
+  HOME_ONLY
+  BOTH
+}
+
+enum SpecialtyType {
+  COIFFURE
+  BARBIER
+  ESTHETIQUE
+  MASSAGE
+  SHOOTING_PHOTO
+  MAQUILLAGE
+  COACHING
+  AUTRE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED_BY_CLIENT
+  CANCELLED_BY_PROVIDER
+  COMPLETED
+  NO_SHOW
+}
+
+enum SubscriptionTier {
+  TRIAL
+  STANDARD
+  PRO
+}
+
+// ─────────────────────────────────────────────
+// USER (shared: clients + providers + admins)
+// ─────────────────────────────────────────────
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  phone        String?  @unique
+  passwordHash String?
+  firstName    String
+  role         Role     @default(CLIENT)
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  otpCodes   OtpCode[]
+  provider   Provider?
+  bookingsAs Booking[]  @relation("ClientBookings")
+  reviews    Review[]   @relation("ClientReviews")
+}
+
+// ─────────────────────────────────────────────
+// OTP CODES (email / sms verification)
+// ─────────────────────────────────────────────
+
+model OtpCode {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// ACCESS CODE (for provider onboarding)
+// ─────────────────────────────────────────────
+
+model AccessCode {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  usedAt      DateTime?
+  usedByEmail String?
+  createdAt   DateTime  @default(now())
+  createdBy   Int?
+}
+
+// ─────────────────────────────────────────────
+// PROVIDER PROFILE
+// ─────────────────────────────────────────────
+
+model Provider {
+  id                 Int              @id @default(autoincrement())
+  userId             Int              @unique
+  businessName       String
+  bio                String?
+  specialties        SpecialtyType[]
+  serviceLocation    ServiceLocation  @default(SALON_ONLY)
+  city               String
+  neighborhood       String?
+  travelRadiusKm     Int?
+  travelFee          Int?
+  phone              String?
+  whatsappNumber     String?
+  isPublished        Boolean          @default(false)
+  averageRating      Float?
+  totalReviews       Int              @default(0)
+  subscriptionTier   SubscriptionTier @default(TRIAL)
+  trialEndsAt        DateTime?
+  subscriptionEndsAt DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services     Service[]
+  availability Availability[]
+  photos       ProviderPhoto[]
+  bookings     Booking[]       @relation("ProviderBookings")
+  reviews      Review[]        @relation("ProviderReviews")
+}
+
+// ─────────────────────────────────────────────
+// SERVICES (offered by provider)
+// ─────────────────────────────────────────────
+
+model Service {
+  id          Int     @id @default(autoincrement())
+  providerId  Int
+  name        String
+  description String?
+  durationMin Int
+  priceMAD    Int
+  isActive    Boolean @default(true)
+
+  provider Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+}
+
+// ─────────────────────────────────────────────
+// AVAILABILITY SLOTS
+// ─────────────────────────────────────────────
+
+model Availability {
+  id         Int     @id @default(autoincrement())
+  providerId Int
+  dayOfWeek  Int
+  startTime  String
+  endTime    String
+  isBlocked  Boolean @default(false)
+
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// PORTFOLIO PHOTOS
+// ─────────────────────────────────────────────
+
+model ProviderPhoto {
+  id         Int      @id @default(autoincrement())
+  providerId Int
+  filePath   String
+  altText    String?
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// BOOKINGS
+// ─────────────────────────────────────────────
+
+model Booking {
+  id              Int           @id @default(autoincrement())
+  clientId        Int
+  providerId      Int
+  serviceId       Int
+  status          BookingStatus @default(PENDING)
+  startsAt        DateTime
+  endsAt          DateTime
+  clientAddress   String?
+  clientNotes     String?
+  providerNotes   String?
+  reminderSentD1  Boolean       @default(false)
+  reminderSentH2  Boolean       @default(false)
+  reviewRequested Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  client   User     @relation("ClientBookings", fields: [clientId], references: [id])
+  provider Provider @relation("ProviderBookings", fields: [providerId], references: [id])
+  service  Service  @relation(fields: [serviceId], references: [id])
+  review   Review?
+}
+
+// ─────────────────────────────────────────────
+// REVIEWS
+// ─────────────────────────────────────────────
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  bookingId  Int      @unique
+  clientId   Int
+  providerId Int
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  booking  Booking  @relation(fields: [bookingId], references: [id])
+  client   User     @relation("ClientReviews", fields: [clientId], references: [id])
+  provider Provider @relation("ProviderReviews", fields: [providerId], references: [id])
+}
