@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ─────────────────────────────────────────────────────────
+   RendezVous.ma — Design System
+   Direction : "Papier chaud" — le salon de quartier organisé en app
+   Surfaces comme des fiches de RDV sur un bureau en bois clair
+───────────────────────────────────────────────────────── */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ── Typographie ── */
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-arabic: "Cairo", "Noto Sans Arabic", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
+
+  /* ── Palette primitive ── */
+  --color-zellige-50:  #f0f7f3;
+  --color-zellige-100: #d6ece0;
+  --color-zellige-200: #aed9c2;
+  --color-zellige-300: #7fc0a0;
+  --color-zellige-400: #4fa478;
+  --color-zellige-500: #2D7A4F;   /* brand principal */
+  --color-zellige-600: #236040;
+  --color-zellige-700: #1a4830;
+  --color-zellige-800: #113020;
+  --color-zellige-900: #091810;
+
+  --color-medina-50:  #fdf3ee;
+  --color-medina-100: #fae0d1;
+  --color-medina-200: #f5bfa0;
+  --color-medina-300: #ed9769;
+  --color-medina-400: #db7042;
+  --color-medina-500: #C4622D;   /* accent terracotta */
+  --color-medina-600: #a04e22;
+  --color-medina-700: #7c3c1a;
+  --color-medina-800: #582a12;
+  --color-medina-900: #34180a;
+
+  --color-argan-50:  #fefefe;
+  --color-argan-100: #FAFAF7;    /* surface de base */
+  --color-argan-200: #F2F1EC;    /* surface surélevée */
+  --color-argan-300: #E8E6DF;    /* surface active / hover */
+  --color-argan-400: #D8D5CB;    /* bordures douces */
+  --color-argan-500: #C4C0B4;    /* bordures visibles */
+
+  --color-ink-900: #1C2B20;      /* texte principal (vert très sombre) */
+  --color-ink-700: #3D5244;      /* texte secondaire */
+  --color-ink-500: #6B7F70;      /* texte tertiaire */
+  --color-ink-300: #9BAAA0;      /* texte désactivé / placeholder */
+
+  /* ── Tokens sémantiques ── */
+  --color-brand:          var(--color-zellige-500);
+  --color-brand-hover:    var(--color-zellige-600);
+  --color-brand-light:    var(--color-zellige-50);
+  --color-accent:         var(--color-medina-500);
+  --color-accent-hover:   var(--color-medina-600);
+  --color-accent-light:   var(--color-medina-50);
+
+  --color-surface:        var(--color-argan-100);
+  --color-surface-raised: var(--color-argan-200);
+  --color-surface-hover:  var(--color-argan-300);
+  --color-surface-input:  var(--color-argan-200);
+
+  --color-border:         var(--color-argan-400);
+  --color-border-strong:  var(--color-argan-500);
+  --color-border-focus:   var(--color-zellige-400);
+
+  --color-text:           var(--color-ink-900);
+  --color-text-secondary: var(--color-ink-700);
+  --color-text-tertiary:  var(--color-ink-500);
+  --color-text-muted:     var(--color-ink-300);
+
+  --color-success:        #2D7A4F;
+  --color-success-light:  #f0f7f3;
+  --color-warning:        #B45309;
+  --color-warning-light:  #fffbeb;
+  --color-error:          #B91C1C;
+  --color-error-light:    #fef2f2;
+
+  /* ── Rayons ── */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  16px;
+  --radius-2xl: 24px;
+
+  /* ── Ombres "papier chaud" ── */
+  --shadow-sm:  0 1px 2px rgba(28, 43, 32, 0.06);
+  --shadow-md:  0 2px 8px rgba(28, 43, 32, 0.08), 0 1px 2px rgba(28, 43, 32, 0.04);
+  --shadow-lg:  0 4px 16px rgba(28, 43, 32, 0.10), 0 2px 4px rgba(28, 43, 32, 0.06);
+  --shadow-xl:  0 8px 32px rgba(28, 43, 32, 0.12), 0 2px 8px rgba(28, 43, 32, 0.06);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ── */
+:root {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Support RTL (arabe) ── */
+[dir="rtl"] {
+  font-family: var(--font-arabic);
 }
+
+/* ── Sélection ── */
+::selection {
+  background-color: var(--color-zellige-100);
+  color: var(--color-zellige-700);
+}
+
+/* ── Focus ring global ── */
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Scrollbar discrète ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-argan-400); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-argan-500); }
