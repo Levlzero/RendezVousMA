@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Mode standalone pour le Dockerfile de production
+  output: "standalone",
+
   images: {
     remotePatterns: [
       // Backend local (dev)
