@@ -14,6 +14,7 @@ interface InputProps extends InputBaseProps {
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, hint, error, prefix, suffix, className = "", id, ...props }, ref) => {
     const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
+    const hintId  = inputId ? `${inputId}-hint` : undefined;
 
     return (
       <div className="flex flex-col gap-1.5 w-full">
@@ -36,13 +37,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ].join(" ")}
         >
           {prefix && (
-            <span className="text-[var(--color-text-tertiary)] shrink-0 text-sm">
+            <span aria-hidden="true" className="text-[var(--color-text-tertiary)] shrink-0 text-sm">
               {prefix}
             </span>
           )}
           <input
             ref={ref}
             id={inputId}
+            aria-describedby={hintId}
+            aria-invalid={error ? true : undefined}
             className={[
               "flex-1 bg-transparent text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] min-w-0",
               className,
@@ -50,14 +53,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {suffix && (
-            <span className="text-[var(--color-text-tertiary)] shrink-0 text-sm">
+            <span aria-hidden="true" className="text-[var(--color-text-tertiary)] shrink-0 text-sm">
               {suffix}
             </span>
           )}
         </div>
 
         {(error || hint) && (
-          <p className={`text-xs ${error ? "text-[var(--color-error)]" : "text-[var(--color-text-tertiary)]"}`}>
+          <p
+            id={hintId}
+            role={error ? "alert" : undefined}
+            className={`text-xs ${error ? "text-[var(--color-error)]" : "text-[var(--color-text-tertiary)]"}`}
+          >
             {error ?? hint}
           </p>
         )}

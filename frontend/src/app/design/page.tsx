@@ -1,9 +1,11 @@
-/**
- * Page de démonstration du design system RendezVous.ma
- * Accessible uniquement en développement : http://localhost:3000/design
- */
-
+import { notFound } from "next/navigation";
 import { Button, Input, Badge, Avatar, Card, ServiceCard } from "@/components/ui";
+
+// Page réservée au développement — inaccessible en production
+export default function DesignPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+  return <DesignContent />;
+}
 
 const MOCK_PROVIDERS = [
   {
@@ -53,7 +55,7 @@ const MOCK_PROVIDERS = [
   },
 ];
 
-export default function DesignPage() {
+function DesignContent() {
   return (
     <div className="min-h-screen bg-[var(--color-surface)] p-8">
       <div className="max-w-4xl mx-auto space-y-12">
@@ -76,10 +78,13 @@ export default function DesignPage() {
               { name: "Zellige (brand)", bg: "#2D7A4F", text: "white" },
               { name: "Médina (accent)", bg: "#C4622D", text: "white" },
               { name: "Argan (surface)", bg: "#FAFAF7", text: "#1C2B20", border: true },
-              { name: "Encre (texte)", bg: "#1C2B20", text: "white" },
+              { name: "Encre (texte)",   bg: "#1C2B20", text: "white" },
             ].map((swatch) => (
-              <div key={swatch.name} className={`rounded-xl p-4 h-20 flex items-end ${swatch.border ? "border border-[var(--color-border)]" : ""}`}
-                style={{ backgroundColor: swatch.bg }}>
+              <div
+                key={swatch.name}
+                className={`rounded-xl p-4 h-20 flex items-end ${swatch.border ? "border border-[var(--color-border)]" : ""}`}
+                style={{ backgroundColor: swatch.bg }}
+              >
                 <span className="text-xs font-medium" style={{ color: swatch.text }}>
                   {swatch.name}
                 </span>
