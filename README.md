@@ -8,7 +8,7 @@
 |---|---------|--------|
 | 0 | Initialisation projet + repo Git | ✅ |
 | 1 | Design system (tokens + composants) | ✅ |
-| 2 | Auth Client (email + OTP) | 🔄 |
+| 2 | Auth Client (email + OTP) | ✅ |
 | 3 | Auth Prestataire (email + code d'accès) | ⬜ |
 | 4A | Profil prestataire (formulaire) | ⬜ |
 | 4B | Upload photos portfolio | ⬜ |
